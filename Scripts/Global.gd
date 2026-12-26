@@ -16,6 +16,7 @@ const NAME_H := 20.0
 const DEFAULT_SCALE := 1.2
 const MIN_SCALE := 0.2
 const MAX_SCALE := 3.2
+const MIN_WINDOW := 64
 const SETTINGS_REV := 3
 const AVATAR_PATH := "user://avatar.png"
 const FIXED_SPEED := 80.0
@@ -128,8 +129,8 @@ func origin_for(display: Vector2, need_w: float = -1.0, need_h: float = -1.0) ->
 
 
 func set_bubble_extent(width: float, height: float) -> void:
-	bubble_w = maxf(BUBBLE_MIN_W, width)
-	bubble_h = maxf(BUBBLE_H, height)
+	bubble_w = maxf(36.0, width)
+	bubble_h = maxf(28.0, height)
 
 
 func clear_bubble_extent() -> void:
@@ -142,11 +143,25 @@ func pet_window_size() -> Vector2i:
 
 func window_size_for(display: Vector2) -> Vector2i:
 	var layout := layout_size_for(display) * char_scale
-	return Vector2i(maxi(48, int(round(layout.x))), maxi(48, int(round(layout.y))))
+	return Vector2i(maxi(MIN_WINDOW, int(round(layout.x))), maxi(MIN_WINDOW, int(round(layout.y))))
 
 
 func pet_origin() -> Vector2:
-	return origin_for(char_size) * char_scale
+	return origin_in_window(char_size)
+
+
+func origin_in_window(display: Vector2, need_w: float = -1.0, need_h: float = -1.0) -> Vector2:
+	var layout := layout_size_for(display, need_w, need_h) * char_scale
+	var win := Vector2(window_size_for(display))
+	if need_w >= 0.0 or need_h >= 0.0:
+		win = Vector2(
+			maxi(MIN_WINDOW, int(round(layout.x))),
+			maxi(MIN_WINDOW, int(round(layout.y)))
+		)
+	var origin := origin_for(display, need_w, need_h) * char_scale
+	origin.x += maxf(0.0, win.x - layout.x) * 0.5
+	origin.y += maxf(0.0, win.y - layout.y)
+	return origin
 
 
 func pet_pixel_size() -> Vector2:
@@ -162,15 +177,42 @@ func set_character(id: String) -> void:
 	save_settings()
 
 
-func sync_area() -> Rect2:
+func monitor_rect() -> Rect2:
 	if is_mobile():
 		var tree := get_tree()
 		var vp := Vector2(1080, 1920)
 		if tree and tree.root:
 			vp = tree.root.get_visible_rect().size
 		return Rect2(Vector2.ZERO, vp)
-	var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
-	return Rect2(Vector2(screen.position), Vector2(screen.size))
+	var idx := DisplayServer.window_get_current_screen()
+	return Rect2(Vector2(DisplayServer.screen_get_position(idx)), Vector2(DisplayServer.screen_get_size(idx)))
+
+
+func monitor_size() -> Vector2:
+	return monitor_rect().size
+
+
+func shared_monitor_size() -> Vector2:
+	var best := monitor_size()
+	if WebRTCLink:
+		for key in WebRTCLink.peer_screens.keys():
+			var other: Vector2 = WebRTCLink.peer_screens[key]
+			if other.x * other.y > best.x * best.y:
+				best = other
+	return best
+
+
+func map_peer_to_local(sender_rel: Vector2, sender_size: Vector2) -> Vector2:
+	if sender_size.x < 2.0 or sender_size.y < 2.0:
+		sender_size = monitor_size()
+	var shared := shared_monitor_size()
+	var sender_off := (shared - sender_size) * 0.5
+	var local_off := (shared - monitor_size()) * 0.5
+	return sender_rel + sender_off - local_off
+
+
+func sync_area() -> Rect2:
+	return monitor_rect()
 
 
 func sync_pet_size() -> Vector2:

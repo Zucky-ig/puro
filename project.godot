@@ -18,14 +18,15 @@ config/icon="res://Textures/icon.svg"
 [audio]
 
 driver/output_latency=30
-driver/mix_rate=22050
 driver/enable_input=true
+driver/mix_rate=22050
 
 [autoload]
 
 Global="*res://Scripts/Global.gd"
 WebRTCLink="*res://Scripts/webrtc_link.gd"
 VoiceChat="*res://Scripts/voice_chat.gd"
+MCPRuntimeProbe="*res://addons/godot_mcp/runtime/mcp_runtime_probe.gd"
 
 [display]
 
@@ -37,6 +38,10 @@ window/stretch/aspect="ignore"
 window/per_pixel_transparency/allowed=true
 window/handheld/orientation=1
 display/window/energy_saving/keep_screen_on=false
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
 
 [gui]
 

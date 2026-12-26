@@ -10,6 +10,7 @@ const MIN_SPEECH_SEC := 0.22
 const MAX_UTTER_SEC := 12.0
 const PREROLL_SEC := 0.35
 const OLLAMA_URL := "http://127.0.0.1:11434"
+const WORK_TIMEOUT := 75.0
 
 var state: State = State.IDLE
 var _mic: AudioStreamPlayer
@@ -42,6 +43,9 @@ var _wake_scan := false
 var _await_command := false
 var _command_wait := 0.0
 var _boot_t := 1.5
+var _work_t := 0.0
+var _reply_gen := 0
+var _pending_tool: Dictionary = {}
 
 
 func _ready() -> void:
@@ -80,9 +84,11 @@ func _process(delta: float) -> void:
 	if _await_command and state == State.IDLE and not _hearing:
 		_command_wait -= delta
 		if _command_wait <= 0.0:
-			_await_command = false
-			_hide_hold()
-			_release_pet()
+			_fail("Seni duyamadım.")
+	if state == State.WORKING:
+		_work_t += delta
+		if _work_t >= WORK_TIMEOUT:
+			_fail("Cevap gelmedi.")
 	if state == State.LISTENING:
 		_pull_mic()
 		_listen_t += delta
@@ -111,7 +117,10 @@ func _toggle_from_key() -> void:
 		return
 	if state == State.WORKING:
 		return
-	if state == State.LISTENING or _hearing:
+	if state == State.LISTENING:
+		_finish_listening()
+	elif _hearing or _await_command:
+		_await_command = false
 		_finish_auto()
 	else:
 		_start_listening()
@@ -191,6 +200,8 @@ func _finish_auto() -> void:
 	_frames = PackedVector2Array()
 	_preroll = PackedVector2Array()
 	if spoken.size() < int(AudioServer.get_mix_rate() * MIN_SPEECH_SEC):
+		if _await_command:
+			_fail("Seni duyamadım.")
 		return
 	_frames = spoken
 	var wav_path := ProjectSettings.globalize_path("user://voice_listen.wav")
@@ -199,8 +210,11 @@ func _finish_auto() -> void:
 	if _capture:
 		_capture.clear_buffer()
 	if not loud_enough:
+		if _await_command:
+			_fail("Seni duyamadım.")
 		return
 	state = State.WORKING
+	_work_t = 0.0
 	if _await_command:
 		_await_command = false
 		_wake_scan = false
@@ -261,10 +275,12 @@ func _finish_listening() -> void:
 	if state != State.LISTENING:
 		return
 	state = State.WORKING
+	_work_t = 0.0
+	_pull_mic()
 	_stop_mic()
 	_show_hold("Anlıyorum...")
 	var wav_path := ProjectSettings.globalize_path("user://voice_listen.wav")
-	if not _write_wav(wav_path) or _peak < 0.008:
+	if not _write_wav(wav_path) or _peak < 0.004:
 		_fail("Seni duyamadım.")
 		return
 	_frames = PackedVector2Array()
@@ -282,11 +298,13 @@ func _run_whisper(wav_path: String, wake_scan: bool) -> void:
 	_whisper_done = false
 	_whisper_text = ""
 	_whisper_error = ""
+	_reply_gen += 1
+	var gen := _reply_gen
 	_thread = Thread.new()
-	_thread.start(_whisper_job.bind(cli, model, wav_path, wake_scan))
+	_thread.start(_whisper_job.bind(cli, model, wav_path, wake_scan, gen))
 
 
-func _whisper_job(cli: String, model: String, wav_path: String, wake_scan: bool) -> void:
+func _whisper_job(cli: String, model: String, wav_path: String, wake_scan: bool, gen: int) -> void:
 	var output: Array = []
 	var lang := "auto" if wake_scan else "tr"
 	var args := ["-m", model, "-f", wav_path, "-l", lang, "-nt", "-np"]
@@ -304,10 +322,14 @@ func _whisper_job(cli: String, model: String, wav_path: String, wake_scan: bool)
 	else:
 		_whisper_text = text
 	_whisper_done = true
-	call_deferred("_after_whisper")
+	call_deferred("_after_whisper", gen)
 
 
-func _after_whisper() -> void:
+func _after_whisper(gen: int = -1) -> void:
+	if gen >= 0 and gen != _reply_gen:
+		return
+	if state != State.WORKING:
+		return
 	if _thread and _thread.is_started():
 		_thread.wait_to_finish()
 	if _wake_scan:
@@ -324,8 +346,8 @@ func _after_whisper() -> void:
 		if rest.is_empty():
 			state = State.IDLE
 			_await_command = true
-			_command_wait = 8.0
-			_show_hold("Dinleniyor")
+			_command_wait = 10.0
+			_show_hold("Efendim?")
 			return
 		_show_hold("Düşünüyorum...")
 		_ask_ai(rest)
@@ -381,10 +403,34 @@ func _hide_hold() -> void:
 		pet.chat_bubble.hide_now()
 
 
+func ask_user_text(user_text: String) -> void:
+	if state == State.WORKING:
+		return
+	state = State.WORKING
+	_work_t = 0.0
+	_show_hold("Düşünüyorum...")
+	_ask_ai(user_text)
+
+
 func _ask_ai(user_text: String) -> void:
+	state = State.WORKING
+	_work_t = 0.0
+	_pending_user = user_text
+	var actions = load("res://Scripts/pet_actions.gd")
+	if not _pending_tool.is_empty():
+		if actions.confirm_yes(user_text):
+			var confirmed: Dictionary = actions.run_tool(_pending_tool, true)
+			_pending_tool = {}
+			_succeed(str(confirmed.get("reply", "Tamam.")))
+			return
+		if actions.confirm_no(user_text):
+			_pending_tool = {}
+			_succeed("Tamam, dokunmadım.")
+			return
+		_pending_tool = {}
 	if Global.ai_provider == "openai":
 		if Global.ai_api_key.is_empty():
-			_fail("API anahtarı yok. Ayarlardan gir.")
+			_fallback_action(user_text, "API anahtarı yok. Ayarlardan gir.")
 			return
 		var openai_model := Global.ai_model if not Global.ai_model.is_empty() else "gpt-4o-mini"
 		_post_openai(openai_model, user_text)
@@ -393,7 +439,7 @@ func _ask_ai(user_text: String) -> void:
 	if model.is_empty():
 		var err := _http.request(OLLAMA_URL + "/api/tags")
 		if err != OK:
-			_fail("Ollama açık değil. SES_KURULUM.txt dosyasına bak.")
+			_fallback_action(user_text, "Ollama açık değil. SES_KURULUM.txt dosyasına bak.")
 			return
 		_pending_user = user_text
 		_waiting_tags = true
@@ -406,7 +452,7 @@ func _chat_messages(user_text: String) -> Array:
 	return [
 		{
 			"role": "system",
-			"content": "Sen %s adında küçük bir masaüstü arkadaşısın. Türkçe konuş. Sıcak ve sade cevap ver. En fazla dört kısa cümle söyle. Kullanıcının adı %s." % [who, Global.username],
+			"content": "Sen %s adında küçük bir masaüstü arkadaşısın. Türkçe konuş. Kullanıcının adı %s. %s" % [who, Global.username, load("res://Scripts/pet_actions.gd").tool_prompt()],
 		},
 		{"role": "user", "content": user_text},
 	]
@@ -417,6 +463,7 @@ func _post_chat(model: String, user_text: String) -> void:
 		"model": model,
 		"stream": false,
 		"think": false,
+		"format": "json",
 		"messages": _chat_messages(user_text),
 	}
 	var err := _http.request(
@@ -426,7 +473,7 @@ func _post_chat(model: String, user_text: String) -> void:
 		JSON.stringify(body)
 	)
 	if err != OK:
-		_fail("Ollama açık değil. SES_KURULUM.txt dosyasına bak.")
+		_fallback_action(user_text, "Ollama açık değil. SES_KURULUM.txt dosyasına bak.")
 
 
 func _post_openai(model: String, user_text: String) -> void:
@@ -444,14 +491,17 @@ func _post_openai(model: String, user_text: String) -> void:
 		JSON.stringify(body)
 	)
 	if err != OK:
-		_fail("OpenAI'ye bağlanılamadı.")
+		_fallback_action(user_text, "OpenAI'ye bağlanılamadı.")
 
 
 func _on_ai_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if state != State.WORKING:
+		_waiting_tags = false
+		return
 	if _waiting_tags:
 		_waiting_tags = false
 		if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-			_fail("Ollama açık değil. SES_KURULUM.txt dosyasına bak.")
+			_fallback_action(_pending_user, "Ollama açık değil. SES_KURULUM.txt dosyasına bak.")
 			return
 		_model_name = _pick_model(body.get_string_from_utf8())
 		if _model_name.is_empty():
@@ -462,7 +512,7 @@ func _on_ai_done(result: int, code: int, _headers: PackedStringArray, body: Pack
 		_post_chat(_model_name, _pending_user)
 		return
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-		_fail("Yapay zeka cevap vermedi.")
+		_fallback_action(_pending_user, "Yapay zeka cevap vermedi.")
 		return
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if typeof(parsed) != TYPE_DICTIONARY:
@@ -472,8 +522,29 @@ func _on_ai_done(result: int, code: int, _headers: PackedStringArray, body: Pack
 	if reply.is_empty():
 		_fail("Yapay zeka cevap vermedi.")
 		return
+	_apply_tool_reply(reply)
+
+
+func _apply_tool_reply(reply: String) -> void:
+	var actions = load("res://Scripts/pet_actions.gd")
+	var call: Dictionary = actions.parse_tool(reply)
+	if str(call.get("tool", "say")) == "say":
+		_cool_t = 1.4
+		_succeed(str(call.get("text", reply)))
+		return
+	var result: Dictionary = actions.run_tool(call, false)
+	if bool(result.get("needs_confirm", false)):
+		_pending_tool = call
 	_cool_t = 1.4
-	_succeed(reply)
+	_succeed(str(result.get("reply", "Tamam.")))
+
+
+func _fallback_action(user_text: String, fail_text: String) -> void:
+	var action: Dictionary = load("res://Scripts/pet_actions.gd").try_handle(user_text)
+	if bool(action.get("handled", false)):
+		_succeed(str(action.get("reply", "Tamam.")))
+		return
+	_fail(fail_text)
 
 
 func _reply_from(parsed: Dictionary) -> String:
@@ -517,6 +588,7 @@ func _pick_model(raw: String) -> String:
 
 func _succeed(reply: String) -> void:
 	state = State.IDLE
+	_work_t = 0.0
 	_await_command = false
 	var pet := _local_pet()
 	if pet and pet.has_method("show_voice_reply"):
@@ -566,8 +638,12 @@ func _on_tts_done(result: int, code: int, _headers: PackedStringArray, body: Pac
 
 func _fail(text: String) -> void:
 	state = State.IDLE
+	_work_t = 0.0
+	_reply_gen += 1
 	_await_command = false
 	_wake_scan = false
+	_waiting_tags = false
+	_pending_tool = {}
 	_show_reply(text)
 	_release_pet()
 
@@ -607,13 +683,14 @@ func _setup_mic() -> void:
 		var cap := AudioEffectCapture.new()
 		cap.buffer_length = 0.4
 		AudioServer.add_bus_effect(idx, cap)
-	AudioServer.set_bus_volume_db(idx, 0.0)
-	AudioServer.set_bus_mute(idx, false)
 	AudioServer.set_bus_send(idx, "")
+	AudioServer.set_bus_volume_db(idx, 0.0)
+	AudioServer.set_bus_mute(idx, true)
 	_capture = AudioServer.get_bus_effect(idx, 0) as AudioEffectCapture
 	_mic = AudioStreamPlayer.new()
 	_mic.stream = AudioStreamMicrophone.new()
 	_mic.bus = "Record"
+	_mic.volume_db = 0.0
 	add_child(_mic)
 
 
@@ -628,7 +705,9 @@ func _pull_mic() -> void:
 	var available := _capture.get_frames_available()
 	if available <= 0:
 		return
-	_frames.append_array(_capture.get_buffer(available))
+	var chunk := _capture.get_buffer(available)
+	_frames.append_array(chunk)
+	_note_peak(chunk)
 
 
 func _write_wav(path: String) -> bool:
@@ -767,6 +846,7 @@ func _ensure_helper() -> void:
 	if _helper_pid > 0 and _helper_key == vk and OS.is_process_running(_helper_pid):
 		return
 	_stop_helper()
+	_kill_old_watchers()
 	_press_path = ProjectSettings.globalize_path("user://listen_press.txt")
 	_stop_path = ProjectSettings.globalize_path("user://listen_stop.txt")
 	if FileAccess.file_exists(_stop_path):
@@ -805,6 +885,15 @@ while (-not (Test-Path -LiteralPath $StopPath)) {
 		"-File", script_path, str(vk), _press_path, _stop_path
 	])
 	_helper_key = vk
+
+
+func _kill_old_watchers() -> void:
+	if OS.get_name() != "Windows":
+		return
+	OS.execute("powershell.exe", [
+		"-NoProfile", "-WindowStyle", "Hidden", "-Command",
+		"Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*listen_key_watch.ps1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+	], [], false, false)
 
 
 func _stop_helper() -> void:

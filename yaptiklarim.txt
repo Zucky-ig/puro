@@ -196,3 +196,49 @@ Bilinen sınırlar
 - Puro rastgele konuşmada bakmıyor ve balon açmıyor.
 - Yalnızca "Hey Puro" veya "Hey pro" deyince sana bakıyor ve dinliyor.
 - Açılışta balon kapalı kalıyor.
+
+21) Küçük ölçek hareketi — 26 Aralık 2026
+- Karakter çok küçülünce pencere en az 64 piksel kalıyor.
+- Pencere sağa ve aşağı kaymıyor, ekranın dışına çıkmıyor.
+
+22) Monitör sınırı — 26 Aralık 2026
+- Duvar, kullanılan monitörün gerçek boyutuna göre kuruluyor.
+- Karakter ekranın en üstüne ve kenarlarına kadar gidebiliyor, monitörün dışına çıkmıyor.
+- İki kişi bağlanınca küçük monitör büyük monitörün ortasına yerleşiyor. Büyük monitörün dışına çıkılmıyor.
+
+23) Mikrofon yankısı — 26 Aralık 2026
+- Mikrofon kaydı hoparlöre verilmiyor. Kendi sesin duyulmuyor.
+- Konuşma yakalama sessiz kayıtta devam ediyor.
+
+24) Yüz tıklaması — 26 Aralık 2026
+- Yüze tıklayınca menü açılmıyor.
+- Pat pat alanı yüze kadar aşağı genişledi.
+- Menü sağ tık ile açılıyor.
+
+25) I tuşu — 26 Aralık 2026
+- I tuşu Puro seçili değilken de dinlemeyi açıyor.
+- I tuşuna tekrar basınca dinleme kapanıyor.
+- Yazı yazarken I tuşu yine dinlemeyi açıp kapatıyor.
+
+26) I ile duyma — 26 Aralık 2026
+- Mikrofon kaydı yeniden tam seviyede.
+- I ile konuşunca kayıt sessiz kalmıyor.
+- Hoparlöre kendi sesin yine verilmiyor.
+
+27) Balon ve Hey Puro cevabı — 27 Aralık 2026
+- Sohbet balonu yazının boyuna göre küçülüyor. Dinleniyor gibi kısa yazı büyük boş kutu açmıyor.
+- Uzun cevapta balon satır kaydırıp büyüyor.
+- Yalnızca Hey Puro denince Puro Efendim diye bakıyor ve soruyu bekliyor.
+- Soru gelmezse veya cevap takılırsa Puro bunu söylüyor ve yeniden Hey Puro dinlemeye dönüyor.
+
+28) Konuşarak işlem — 27 Aralık 2026
+- Minecraft'ı aç, Chrome'a gir, Discord'u aç gibi sözler uygulamayı açıyor.
+- Başlat menüsündeki diğer kısayollar da adıyla açılabiliyor.
+- Ali'ye merhaba yaz denince Puro Discord'da o kişiyi bulup mesajı yazıyor.
+- Normal sohbet yine yapay zekaya gidiyor.
+
+29) Araçlar — 27 Aralık 2026
+- Puro klasör açabiliyor, klasördekileri söyleyebiliyor, dosya yazabiliyor ve yönetici istemeyen komut çalıştırabiliyor.
+- Komutlar normal kullanıcı yetkisiyle çalışıyor. Yönetici komutu reddediliyor.
+- Silme ve var olan dosyanın üzerine yazma için Puro önce evet diye soruyor.
+- Masaüstü, belgeler, indirilenler ve AppData adıyla bulunuyor. Kullanıcı klasörünün dışı yazılmıyor ve silinmiyor.

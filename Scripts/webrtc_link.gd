@@ -47,6 +47,7 @@ var admin_id: String = ""
 var room_code: String = ""
 var peer_avatars: Dictionary = {}
 var peer_skins: Dictionary = {}
+var peer_screens: Dictionary = {}
 
 var _ws: WebSocketPeer
 var _http: HTTPRequest
@@ -205,6 +206,15 @@ func send_emotion(emotion: String) -> void:
 	_broadcast({"t": "emotion", "e": emotion, "from_id": local_id, "from": Global.username})
 
 
+func _remember_peer_screen(peer_id: String, p: Dictionary) -> void:
+	if peer_id.is_empty():
+		return
+	var sw := float(p.get("sw", 0.0))
+	var sh := float(p.get("sh", 0.0))
+	if sw >= 2.0 and sh >= 2.0:
+		peer_screens[peer_id] = Vector2(sw, sh)
+
+
 func send_hello() -> void:
 	_broadcast({
 		"t": "hello",
@@ -214,6 +224,8 @@ func send_hello() -> void:
 		"room": Global.room_id,
 		"avatar": Global.avatar_jpg_b64(),
 		"skin": Global.character_id,
+		"sw": Global.monitor_size().x,
+		"sh": Global.monitor_size().y,
 	})
 	if Global.is_admin:
 		_send_peer_list()
@@ -242,6 +254,7 @@ func kick_peer(peer_id: String) -> void:
 			_send_slot(slot, {"t": "kick", "reason": "Yönetici odadan çıkardı."})
 			_close_slot(slot)
 			_slots.erase(slot)
+			peer_screens.erase(peer_id)
 			peer_left.emit(peer_id)
 			peers_changed.emit()
 			_send_peer_list()
@@ -267,6 +280,7 @@ func _reset_peers() -> void:
 		_close_slot(slot)
 	_slots.clear()
 	_join_queue.clear()
+	peer_screens.clear()
 
 
 static func encode_payload(payload: Dictionary) -> String:
@@ -426,6 +440,7 @@ func _dispatch(raw: String, slot: Slot) -> void:
 		var skin := str(p.get("skin", ""))
 		if not skin.is_empty():
 			peer_skins[str(p.get("from_id", slot.id))] = skin
+		_remember_peer_screen(str(p.get("from_id", slot.id)), p)
 		if bool(p.get("admin", false)):
 			admin_id = str(p.get("from_id", admin_id))
 		Global.remember_peer(str(p.get("from_id", slot.id)), slot.peer_name)
@@ -453,6 +468,7 @@ func _dispatch(raw: String, slot: Slot) -> void:
 		"typing":
 			typing_received.emit(str(p.get("from_id", "")), bool(p.get("on", false)))
 		"state":
+			_remember_peer_screen(from_id, p)
 			state_received.emit(p)
 		"msg":
 			message_received.emit(str(p.get("text", "")))
@@ -532,6 +548,7 @@ func _poll_connection_state(slot: Slot) -> void:
 	]:
 		slot.was_connected = false
 		_slots.erase(slot)
+		peer_screens.erase(slot.id)
 		peer_left.emit(slot.id)
 		peers_changed.emit()
 		if not link_connected():

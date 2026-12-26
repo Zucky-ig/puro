@@ -138,7 +138,6 @@ func _move(at: Vector2) -> void:
 			var mouse := Vector2(DisplayServer.mouse_get_position())
 			var next := mouse - _grab_offset
 			_mover.set_external(next)
-			_mover.window_pos = next
 	if _sprite and absf(delta.x) >= 0.4:
 		var target := clampf(delta.x * 0.028, -TILT_MAX, TILT_MAX)
 		_sprite.rotation = lerpf(_sprite.rotation, target, 0.5)
@@ -166,10 +165,8 @@ func _region_for(at: Vector2) -> String:
 	if h <= 1.0:
 		return "pat"
 	var ny := at.y / h
-	if ny < 0.28:
-		return "pat"
 	if ny < 0.48:
-		return "menu"
+		return "pat"
 	if ny < 0.74:
 		return "body"
 	return "belly"

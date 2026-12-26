@@ -94,6 +94,8 @@ func set_external(pos: Vector2) -> void:
 		_apply_pos()
 		return
 	window_pos = pos
+	if not Global.is_mobile():
+		_clamp_desktop()
 	_apply_pos()
 
 
@@ -200,9 +202,28 @@ func _bounds() -> Rect2:
 		var side := maxf(pet.x, Global.BUBBLE_MIN_W * Global.char_scale)
 		var max_pos := Vector2(vp.x - side - 8.0, vp.y - pet.y - bottom)
 		return Rect2(Vector2(8, top), (max_pos - Vector2(8, top)).max(Vector2(8, 8)))
-	var size := Vector2(Global.pet_window_size())
-	var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
-	return Rect2(Vector2(screen.position), Vector2(screen.size) - size)
+	var mon := Global.monitor_rect()
+	var origin := _pet_origin()
+	var body := _pet_body()
+	var min_pos := mon.position - origin
+	var max_pos := mon.end - origin - body
+	if max_pos.x < min_pos.x:
+		max_pos.x = min_pos.x
+	if max_pos.y < min_pos.y:
+		max_pos.y = min_pos.y
+	return Rect2(min_pos, max_pos - min_pos)
+
+
+func _pet_origin() -> Vector2:
+	if _host:
+		return _host.position
+	return Global.pet_origin()
+
+
+func _pet_body() -> Vector2:
+	if _host and _host.get("display_size") != null:
+		return _host.display_size * _host.scale
+	return Global.pet_pixel_size()
 
 
 func _clamp_desktop() -> void:
@@ -244,6 +265,7 @@ func _apply_pos() -> void:
 	else:
 		var win := get_window()
 		if win:
+			_clamp_desktop()
 			var next_pos := Vector2i(window_pos.round())
 			if win.position != next_pos:
 				win.position = next_pos

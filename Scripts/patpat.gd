@@ -109,30 +109,15 @@ func _ensure_name_tag() -> void:
 func _place_chat_bubble() -> void:
 	if chat_bubble == null:
 		return
-	var bubble_w := clampf(maxf(display_size.x + 28.0, Global.BUBBLE_MIN_W), Global.BUBBLE_MIN_W, 220.0)
-	if _text_is_long():
-		bubble_w = 220.0
-	var bubble_h := Global.BUBBLE_H
-	if chat_bubble.size.y > Global.BUBBLE_H:
-		bubble_h = chat_bubble.size.y
+	if chat_bubble.has_method("fit_to_size") and chat_bubble.visible:
+		chat_bubble.fit_to_size()
+	var bubble_w := maxf(chat_bubble.size.x, 36.0)
+	var bubble_h := maxf(chat_bubble.size.y, 28.0)
 	chat_bubble.custom_minimum_size = Vector2(bubble_w, bubble_h)
 	chat_bubble.size = Vector2(bubble_w, bubble_h)
 	chat_bubble.position = Vector2((display_size.x - bubble_w) * 0.5, -(bubble_h + Global.NAME_H + 8.0))
 	chat_bubble.pivot_offset = chat_bubble.size * 0.5
 	chat_bubble.z_index = 8
-	if chat_bubble.has_method("fit_to_size"):
-		chat_bubble.fit_to_size()
-	if chat_bubble.visible:
-		var label := chat_bubble.get_node_or_null("Panel/VBox/Text") as Label
-		if label and label.visible:
-			var name_h := 16.0
-			var text_h := label.get_minimum_size().y
-			var fitted := maxf(Global.BUBBLE_H, name_h + text_h + 22.0)
-			if fitted > bubble_h + 1.0:
-				bubble_h = fitted
-				chat_bubble.size.y = bubble_h
-				chat_bubble.custom_minimum_size.y = bubble_h
-				chat_bubble.position.y = -(bubble_h + Global.NAME_H + 8.0)
 	if not is_remote and chat_bubble.visible:
 		Global.set_bubble_extent(bubble_w, bubble_h)
 		var app := get_tree().get_first_node_in_group("pet_app")
@@ -298,18 +283,21 @@ func current_sync_pos() -> Vector2:
 
 
 func _send_state(force: bool) -> void:
-	var pos := current_sync_pos()
-	var norm := Global.pos_to_norm(pos)
+	var mon := Global.monitor_rect()
+	var character := current_sync_pos() + position - mon.position
 	var anim := str(sprite.animation) if sprite else "idle"
 	var frame := int(sprite.frame) if sprite else 0
 	var hand_on := bool(hand and hand.visible)
 	var rot := sprite.rotation if sprite else 0.0
-	var packed := Vector2i(int(round(norm.x * 1000.0)), int(round(norm.y * 1000.0)))
+	var packed := Vector2i(int(round(character.x)), int(round(character.y)))
 	if not force and packed == _last_state and anim == _last_anim and hand_on == _last_hand and absf(rot - _last_rot) < 0.01:
 		return
+	var mon_size := mon.size
 	WebRTCLink.emit_state({
-		"nx": snappedf(norm.x, 0.001),
-		"ny": snappedf(norm.y, 0.001),
+		"cx": snappedf(character.x, 0.1),
+		"cy": snappedf(character.y, 0.1),
+		"sw": mon_size.x,
+		"sh": mon_size.y,
 		"anim": anim,
 		"frame": frame,
 		"hand": hand_on,
@@ -366,6 +354,8 @@ func _on_bubble_typed(_text: String) -> void:
 
 func _on_bubble_message(text: String) -> void:
 	speak(text)
+	if VoiceChat and VoiceChat.has_method("ask_user_text"):
+		VoiceChat.ask_user_text(text)
 	if WebRTCLink.link_connected():
 		WebRTCLink.send_chat_named(text)
 		WebRTCLink.send_typing(false)
@@ -396,8 +386,14 @@ func apply_remote_state(p: Dictionary) -> void:
 	var skin := str(p.get("skin", ""))
 	if not skin.is_empty() and skin != character_id:
 		apply_character(skin)
-	var mapped := Global.norm_to_pos(Vector2(float(p.get("nx", 0.0)), float(p.get("ny", 0.0))))
-	if not p.has("nx"):
+	var mapped := Vector2.ZERO
+	if p.has("cx") and p.has("cy"):
+		var sender_size := Vector2(float(p.get("sw", 0.0)), float(p.get("sh", 0.0)))
+		var local_rel := Global.map_peer_to_local(Vector2(float(p.get("cx", 0.0)), float(p.get("cy", 0.0))), sender_size)
+		mapped = Global.monitor_rect().position + local_rel - position
+	elif p.has("nx"):
+		mapped = Global.norm_to_pos(Vector2(float(p.get("nx", 0.0)), float(p.get("ny", 0.0))))
+	else:
 		mapped = Vector2(float(p.get("x", 0.0)), float(p.get("y", 0.0)))
 	if mover and mover.has_method("set_external"):
 		mover.set_external(mapped)

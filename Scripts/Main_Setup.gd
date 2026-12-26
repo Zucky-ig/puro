@@ -88,6 +88,7 @@ func _setup_desktop() -> void:
 	if mobile_bg:
 		mobile_bg.visible = false
 	var win := get_window()
+	win.min_size = Vector2i(Global.MIN_WINDOW, Global.MIN_WINDOW)
 	win.size = Global.pet_window_size()
 	win.borderless = true
 	win.always_on_top = true
@@ -467,7 +468,7 @@ func _pet_window_size(pet: Node2D) -> Vector2i:
 		bubble_w = pet.chat_bubble.size.x
 		bubble_h = pet.chat_bubble.size.y
 	var layout := Global.layout_size_for(_pet_display(pet), bubble_w, bubble_h) * Global.char_scale
-	return Vector2i(maxi(48, int(round(layout.x))), maxi(48, int(round(layout.y))))
+	return Vector2i(maxi(Global.MIN_WINDOW, int(round(layout.x))), maxi(Global.MIN_WINDOW, int(round(layout.y))))
 
 
 func _pet_origin(pet: Node2D) -> Vector2:
@@ -478,7 +479,7 @@ func _pet_origin(pet: Node2D) -> Vector2:
 	if pet.chat_bubble and pet.chat_bubble.visible:
 		bubble_w = pet.chat_bubble.size.x
 		bubble_h = pet.chat_bubble.size.y
-	return Global.origin_for(_pet_display(pet), bubble_w, bubble_h) * Global.char_scale
+	return Global.origin_in_window(_pet_display(pet), bubble_w, bubble_h)
 
 
 func _pet_for_id(peer_id: String) -> Node2D:
@@ -630,11 +631,32 @@ func _update_passthrough() -> void:
 func _grow_window(win: Window, wanted: Vector2i) -> void:
 	var old := win.size
 	var pos := win.position
+	win.min_size = Vector2i(Global.MIN_WINDOW, Global.MIN_WINDOW)
 	win.size = wanted
+	var actual := win.size
+	if actual == old:
+		return
 	win.position = Vector2i(
-		pos.x - int((wanted.x - old.x) / 2.0),
-		pos.y - (wanted.y - old.y)
+		pos.x - int((actual.x - old.x) / 2.0),
+		pos.y - (actual.y - old.y)
 	)
+	var host_pet := local_pet
+	for pet in _remote_pets.values():
+		if pet and pet.has_meta("host_window") and pet.get_meta("host_window") == win:
+			host_pet = pet
+			break
+	if host_pet == local_pet:
+		var mon := Global.monitor_rect()
+		var origin := host_pet.position if host_pet else Global.pet_origin()
+		var body := Global.pet_pixel_size()
+		if host_pet and host_pet.get("display_size") != null:
+			body = host_pet.display_size * host_pet.scale
+		var min_pos := mon.position - origin
+		var max_pos := mon.end - origin - body
+		win.position = Vector2i(
+			clampi(win.position.x, int(floor(min_pos.x)), int(ceil(maxf(min_pos.x, max_pos.x)))),
+			clampi(win.position.y, int(floor(min_pos.y)), int(ceil(maxf(min_pos.y, max_pos.y))))
+		)
 	var host := local_pet
 	for pet in _remote_pets.values():
 		if pet and pet.has_meta("host_window") and pet.get_meta("host_window") == win:
