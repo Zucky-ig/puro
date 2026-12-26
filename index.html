@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Puro — masaüstü pet</title>
+  <meta name="description" content="Puro, ekranın üstünde yaşayan masaüstü pet. Karakterler, pat, sohbet ve oda.">
+  <style>
+    :root {
+      --ink: #241c16;
+      --paper: #f6efe4;
+      --paper-2: #efe4d4;
+      --line: #d8c7b0;
+      --muted: #6d5c4c;
+      --gold: #9a6230;
+      --gold-soft: #e7c48a;
+      --night: #1b1612;
+      --card: #fffaf3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #3a2a1c 0%, transparent 55%),
+        var(--night);
+      font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+    }
+    a { color: var(--gold); }
+    .wrap {
+      width: min(980px, calc(100% - 32px));
+      margin: 28px auto 64px;
+    }
+    .book {
+      background: var(--paper);
+      border: 1px solid #cbb79a;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .book::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 18px;
+      background: linear-gradient(90deg, #8d6840, #c4a06a 40%, #8d6840);
+    }
+    header, main, footer { padding-left: 42px; padding-right: 36px; }
+    header {
+      padding-top: 48px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,250,243,.4), transparent),
+        var(--paper-2);
+    }
+    .kicker {
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--gold);
+      font-family: "Segoe UI", sans-serif;
+    }
+    h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(48px, 8vw, 84px);
+      line-height: .9;
+      font-weight: 600;
+    }
+    .lead {
+      max-width: 38em;
+      font-size: 20px;
+      line-height: 1.45;
+      color: #3d3128;
+    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+    .btn.primary { background: var(--ink); color: #f6efe4; }
+    .btn.ghost { border: 1px solid #b89a78; color: var(--ink); }
+    nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 36px 14px 42px;
+      border-bottom: 1px solid var(--line);
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+      background: #f3eadc;
+    }
+    nav a { text-decoration: none; color: var(--ink); }
+    section { padding-top: 34px; padding-bottom: 8px; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 30px;
+      font-weight: 600;
+    }
+    h2 span {
+      display: block;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    p { line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 16px 16px 14px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .chars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .chip {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+      background: #efe2cf;
+      border: 1px solid #dcc7aa;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    ol.time { list-style: none; padding: 0; margin: 0; }
+    ol.time li {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    ol.time time {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: var(--gold);
+      padding-top: 3px;
+    }
+    ol.time strong { display: block; margin-bottom: 4px; }
+    ol.time p { margin: 0; color: var(--muted); }
+    .soon { display: grid; gap: 10px; }
+    .soon article {
+      border-left: 3px solid var(--gold-soft);
+      padding: 4px 0 4px 14px;
+    }
+    .soon h3 { margin: 0 0 4px; font-size: 18px; }
+    .soon p { margin: 0; color: var(--muted); }
+    .steps { padding-left: 18px; }
+    .steps li { margin: 8px 0; line-height: 1.5; }
+    footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      padding-bottom: 28px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    @media (max-width: 720px) {
+      .grid, ol.time li { grid-template-columns: 1fr; }
+      header, main, footer, nav { padding-left: 28px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <article class="book">
+      <header>
+        <div class="kicker">Godot 4.8 · masaüstü ve telefon</div>
+        <h1>Puro</h1>
+        <p class="lead">Ekranın üstünde duran, patlanabilen, konuşabilen ve başka bir cihazdaki Puro ile aynı odada buluşabilen küçük bir pet.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/Zucky-ig/puro/releases/tag/v1.0.0">Windows sürümünü indir</a>
+          <a class="btn ghost" href="https://github.com/Zucky-ig/puro">Depoya git</a>
+        </div>
+      </header>
+      <nav>
+        <a href="#icinde">İçinde olanlar</a>
+        <a href="#karakterler">Karakterler</a>
+        <a href="#eklenenler">Eklenenler</a>
+        <a href="#sirada">Sırada olanlar</a>
+        <a href="#kullanim">Kullanım</a>
+      </nav>
+      <main>
+        <section id="icinde">
+          <h2><span>01</span>İçinde olanlar</h2>
+          <div class="grid">
+            <div class="card">
+              <h3>Pet</h3>
+              <p>Şeffaf, kenarlıksız, her zaman üstte bir pencere. Karakter yürür, sürüklenir ve bırakılınca yaylanır.</p>
+            </div>
+            <div class="card">
+              <h3>Etkileşim</h3>
+              <p>Kafaya tık pat ve kalp. Yüze tık menü. Gövde gıcık, karın zzz. Pat eli ve duygu balonu tam görünür.</p>
+            </div>
+            <div class="card">
+              <h3>Sohbet</h3>
+              <p>Ayrı sohbet penceresi. Yazarken “...” balonu, mesaj gidince karakterin üstünde konuşma balonu.</p>
+            </div>
+            <div class="card">
+              <h3>Oda</h3>
+              <p>6 karakterlik oda kodu. Yönetici davet eder, bağlı cihazları görür, birini çıkarabilir. Profil resmi kare kırpılır.</p>
+            </div>
+            <div class="card">
+              <h3>Tıklama</h3>
+              <p>Pencere saydam kalır. Boşluk arkadaki yere geçer; tıklama karakterin görünen gövdesinde tutulur.</p>
+            </div>
+            <div class="card">
+              <h3>Ayarlar</h3>
+              <p>İsim, profil, karakter, boyut 0.2x–3.2x, ses, ekran paylaşımı ve oda. Boyut kayınca pencere de yenilenir.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="karakterler">
+          <h2><span>02</span>Karakterler</h2>
+          <p>Ayarlar → Görünüm → Karakter’den seçilir. Seçim kaydedilir ve bağlıyken karşı taraf da görür.</p>
+          <div class="chars">
+            <span class="chip">Puro</span>
+            <span class="chip">Colin</span>
+            <span class="chip">Beyaz</span>
+            <span class="chip">Ming</span>
+            <span class="chip">Maskeli</span>
+            <span class="chip">Gölge</span>
+            <span class="chip">Maske</span>
+            <span class="chip">Yarasa</span>
+            <span class="chip">Kurt</span>
+            <span class="chip">Tilki</span>
+            <span class="chip">Pars</span>
+            <span class="chip">Sarı</span>
+          </div>
+          <p>Ejder ve Canavar karakter listesinde yok. Onlar düşman olarak duracak; seçilmeyecek ve yürümeyecek.</p>
+        </section>
+
+        <section id="eklenenler">
+          <h2><span>03</span>Eklenenler</h2>
+          <ol class="time">
+            <li>
+              <time>25 Aralık</time>
+              <div>
+                <strong>Uygulama ayağa kalktı</strong>
+                <p>Açılış, kullanıcı adı, şeffaf pet penceresi, pat, menü, sürükleme ve sohbet.</p>
+              </div>
+            </li>
+            <li>
+              <time>25 Aralık gece</time>
+              <div>
+                <strong>Oda ve telefon</strong>
+                <p>İki cihaz senkronu, karşı Puro, mobil tam ekran, yönetici ve bağlı cihaz listesi.</p>
+              </div>
+            </li>
+            <li>
+              <time>26 Aralık</time>
+              <div>
+                <strong>Kısa oda kodu ve profil</strong>
+                <p>6 karakterlik kod, otomatik odaya dönüş, kare profil kırpma, isimlerin ortalanması.</p>
+              </div>
+            </li>
+            <li>
+              <time>26 Aralık</time>
+              <div>
+                <strong>Karakterler ve sprite</strong>
+                <p>Colin ve diğer karakterler eklendi. Yönler ayrıldı, Beyaz’ın ayakları göründü, pencere karaktere göre ayarlandı.</p>
+              </div>
+            </li>
+            <li>
+              <time>26 Aralık</time>
+              <div>
+                <strong>Tıklama ve çizim</strong>
+                <p>Karakterin dışı tıklamayı alta geçiriyor. Pat eli ve emoji balonu Windows’ta kesilmiyor. En küçük boyut 0.2x.</p>
+              </div>
+            </li>
+            <li>
+              <time>26 Aralık</time>
+              <div>
+                <strong>Windows yayını</strong>
+                <p>Güncel exe, WebRTC kütüphanesiyle birlikte GitHub yayınına kondu.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="sirada">
+          <h2><span>04</span>Sırada olanlar</h2>
+          <div class="soon">
+            <article>
+              <h3>Ejder ve Canavar düşman olacak</h3>
+              <p>Seçilmeyecekler, yürümeyecekler, yalnızca duracaklar. Sahneye düşman olarak gelecekler.</p>
+            </article>
+            <article>
+              <h3>Otomatik oda</h3>
+              <p>Bağlantı şu an kod ile. Kod değişimini ortadan kaldıracak bir oda sunucusu henüz yok.</p>
+            </article>
+            <article>
+              <h3>Canlı ekran</h3>
+              <p>Karşı ekran şu an aralıklı küçük görüntü. Canlı video değil.</p>
+            </article>
+            <article>
+              <h3>Android paketi</h3>
+              <p>Telefon kipi projede var. Hazır APK için makinede Android SDK ve export şablonu gerekiyor.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="kullanim">
+          <h2><span>05</span>Kullanım</h2>
+          <ol class="steps">
+            <li>Yayındaki zip’i aç, <code>exem.exe</code> dosyasını çalıştır. WebRTC dosyası exe’nin yanında durmalı.</li>
+            <li>Kullanıcı adını yaz, Gir.</li>
+            <li>Karakteri kafasından tutup taşı. Yüzüne tıkla, menüyü aç.</li>
+            <li>İkinci cihaz için Ayarlar’dan oda kodu oluştur. Diğer cihaz kodu yazıp bağlanır.</li>
+            <li>Bağlantıdan sonra Sohbet’e yaz. Mesaj, karakterin üstünde balon olarak görünür.</li>
+          </ol>
+        </section>
+      </main>
+      <footer>
+        Puro · Godot 4.8 · Windows yayını v1.0.0 · Bağlantı kod ile kurulur, yönetici uygulaması açık olmalıdır.
+      </footer>
+    </article>
+  </div>
+</body>
+</html>
