@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://cytb668h1wy7n"]
+
+[ext_resource type="Texture2D" uid="uid://op1n0efh741f" path="res://Textures/PC _ Computer - Changed - Miscellaneous - Emotion Bubbles.png" id="1_hpd30"]
+[ext_resource type="Script" uid="uid://cg4t7kxub3743" path="res://Scripts/emotion_buble.gd" id="2_aiei7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2vax6"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 196, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4nc7v"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(33, 29, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qj5nf"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 132, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0xmpv"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 36, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nm6bu"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 68, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbreb"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 100, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vigll"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 164, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wakl7"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 4, 27, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1mw1b"]
+atlas = ExtResource("1_hpd30")
+region = Rect2(29, 228, 27, 28)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cx1by"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2vax6")
+}],
+"loop": 1,
+"name": &"ak_parti",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4nc7v")
+}],
+"loop": 1,
+"name": &"bos",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qj5nf")
+}],
+"loop": 1,
+"name": &"gicik",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0xmpv")
+}],
+"loop": 1,
+"name": &"kalp",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nm6bu")
+}],
+"loop": 1,
+"name": &"sinirli",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbreb")
+}],
+"loop": 1,
+"name": &"susamis",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vigll")
+}],
+"loop": 1,
+"name": &"uc_nokda",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wakl7")
+}],
+"loop": 0,
+"name": &"unlem",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1mw1b")
+}],
+"loop": 1,
+"name": &"zzz",
+"speed": 5.0
+}]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" unique_id=977156088]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_cx1by")
+animation = &"bos"
+script = ExtResource("2_aiei7")

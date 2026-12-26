@@ -1,0 +1,139 @@
+Puro sesli sohbet kurulumu
+==========================
+
+Bu dosya, Puro'nun seni dinleyip cevap vermesi için gereken iki programı anlatır.
+Puro uygulaması bunları kendi içinde taşımaz. Sen indirip kurarsın.
+
+Kullanım
+--------
+1. Puro'yu aç.
+2. Ayarlar'a gir.
+3. "Dinleme tuşu" satırına bas, sonra kullanmak istediğin tuşa bas. Varsayılan tuş I.
+4. Geri ile çık.
+5. "Hey Puro" de. Puro sana bakar ve balonda "Dinleniyor" yazar.
+6. Konuş. Rastgele konuşursan Puro bakmaz.
+7. İstersen seçtiğin tuşla da dinletebilirsin. Tuşa bir kez bas, konuş, sonra tekrar bas.
+8. Puro cevabı sohbet balonunda çıkar.
+
+1) Whisper: konuşmayı yazıya çevirir
+------------------------------------
+Whisper, mikrofondan gelen sesi Türkçe yazıya çevirir.
+Puro bu yazıyı yapay zekaya gönderir.
+
+İndirilecekler:
+
+A) Whisper programı
+   Sayfa: https://github.com/ggml-org/whisper.cpp/releases/tag/b5907
+   Dosya: whisper-bin-x64.zip
+   Doğrudan adres:
+   https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip
+
+   NVIDIA ekran kartın varsa ve daha hızlı çalışsın istersen şu dosyayı da kullanabilirsin:
+   https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-win-cuda-12.4.0-x64.zip
+   Bu büyük dosyadır. İlk kurulum için whisper-bin-x64.zip yeter.
+
+B) Whisper modeli
+   Türkçe için İngilizce olmayan modeli indir. Adında ".en" olanları kullanma.
+   Önerilen model: ggml-small.bin
+   Doğrudan adres:
+   https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+
+   Daha hızlı ama daha hatalı istersen:
+   https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+
+   Daha iyi duysun ama daha yavaş olsun istersen:
+   https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin
+
+Nereye koyacaksın
+-----------------
+Şu klasörü oluştur:
+
+Belgeler\Puro\ses
+
+Tam yol örneği:
+C:\Users\KULLANICI_ADIN\Documents\Puro\ses
+
+1. whisper-bin-x64.zip dosyasını indir ve aç.
+2. Açılan klasörde Release klasörü vardır. Onun içindeki whisper-cli.exe dosyasını
+   Belgeler\Puro\ses klasörüne kopyala.
+3. Aynı Release klasöründeki .dll dosyalarını da Belgeler\Puro\ses klasörüne kopyala.
+4. ggml-small.bin dosyasını da aynı klasöre koy.
+
+Klasörün içinde şunlar görünmeli:
+- whisper-cli.exe
+- ggml-small.bin
+- whisper ile gelen dll dosyaları
+
+Puro bu klasöre bakar. Dosyalar başka yerdeyse bulamaz.
+
+2) Ollama: Puro'nun cevabını üretir
+-----------------------------------
+Ollama, bilgisayarında çalışan yapay zeka programıdır.
+Konuşma yazıya döndükten sonra Puro bu programa sorar, gelen cevabı balonda gösterir.
+
+A) Ollama'yı indir
+   Sayfa: https://ollama.com/download/windows
+   Windows kurulum dosyasını indir ve çalıştır.
+   Kurulum bitince Ollama arka planda açık kalır.
+
+B) Bir sohbet modeli indir
+   PowerShell veya Komut İstemi aç ve şunu yaz:
+
+   ollama pull qwen3.8:27b
+
+   Bu model büyüktür. İndirmesi uzun sürebilir, diskte yaklaşık 18 GB yer ister.
+   Daha küçük bir sohbet modeli de olur. Kod modeli seçme.
+   qwen2.5-coder gibi adında "coder" geçen modeller sohbet için uygun değildir.
+
+C) Ollama'nın açık olduğunu kontrol et
+   Tarayıcıda şu adresi aç:
+
+   http://127.0.0.1:11434
+
+   Sayfa açılıyorsa Ollama hazırdır.
+   Açılmıyorsa Başlat menüsünden Ollama'yı çalıştır.
+
+Sıra
+----
+1. Whisper programını ve modelini Belgeler\Puro\ses klasörüne koy.
+2. Ollama'yı kur.
+3. Bir sohbet modeli indir.
+4. Ollama açıkken Puro'yu aç.
+5. "Hey Puro" de, sonra konuş. İstersen dinleme tuşunu da kullanabilirsin.
+
+Sık görülen yazılar
+-------------------
+"Whisper bulunamadı"
+  whisper-cli.exe veya ggml model dosyası Belgeler\Puro\ses içinde değildir.
+
+"Seni duyamadım"
+  Mikrofon kapalıdır, çok kısa konuşulmuştur veya kayıt boştur.
+  Windows mikrofon iznini ve doğru mikrofonu kontrol et.
+
+"Ollama açık değil"
+  Ollama kurulmamış veya çalışmıyordur. Başlat menüsünden Ollama'yı aç.
+
+"Ollama modeli yok"
+  ollama pull ile bir sohbet modeli indirilmemiştir.
+
+3) Ayarlardan model, API ve ses
+------------------------------
+Ayarlar → Konuşma bölümünde:
+
+- Ollama veya OpenAI seçebilirsin.
+- OpenAI kullanacaksan API anahtarını oraya yaz.
+- Modelleri yenile ile model listesini al, sonra kullanacağın modeli seç.
+- Hey Puro ile dinle anahtarı açıksa Puro yalnızca "Hey Puro" deyince bakar.
+- Sesli cevap anahtarıyla Puro'nun cevabı sesli de söylenir.
+- Ses listesinden marin, cedar, alloy ve diğer doğal seslerden birini seçebilirsin.
+- Sesi dene, seçili sesi bir cümleyle dinletir.
+
+Sesli cevap OpenAI seslerini kullanır. Bunun için API anahtarı gerekir.
+Anahtar bu bilgisayardaki ayar dosyasında durur.
+
+Notlar
+------
+- Konuşma ve cevap bu bilgisayarda kalır. İnternet yalnızca ilk indirme için gerekir.
+- Dinleme tuşu, Puro penceresi seçili değilken de çalışır.
+- I gibi tek harf, başka bir yere yazı yazarken de dinlemeyi başlatabilir.
+  Rahatsız ederse Ayarlar'dan F8 gibi daha az kullanılan bir tuş seç.

@@ -1,0 +1,59 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Puro"
+run/main_scene="res://Scanes/start.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://Textures/icon.svg"
+
+[audio]
+
+driver/output_latency=30
+driver/mix_rate=22050
+driver/enable_input=true
+
+[autoload]
+
+Global="*res://Scripts/Global.gd"
+WebRTCLink="*res://Scripts/webrtc_link.gd"
+VoiceChat="*res://Scripts/voice_chat.gd"
+
+[display]
+
+window/size/viewport_width=480
+window/size/viewport_height=820
+window/size/transparent=true
+window/subwindows/embed_subwindows=false
+window/stretch/aspect="ignore"
+window/per_pixel_transparency/allowed=true
+window/handheld/orientation=1
+display/window/energy_saving/keep_screen_on=false
+
+[gui]
+
+common/auto_focus_strategy=1
+
+[input_devices]
+
+joypads/ignore_joypad_on_unfocused_application=true
+pointing/emulate_touch_from_mouse=true
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+viewport/transparent_background=true

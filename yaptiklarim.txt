@@ -1,0 +1,198 @@
+Puro masaüstü pet — yapılanlar
+Tarih: 25 Aralık 2026
+Proje: C:\Users\Zucky 2\Documents\test
+İstek dosyası: Desktop\istediklerim.txt
+
+1) Önce proje incelendi
+- Ana sahne hâlâ eski char.tscn idi; önceki deneme scriptleri sahneyle uyuşmuyordu.
+- Global ve WebRTCLink autoload olarak kayıtlı değildi. Bu yüzden "Identifier Global not declared" hataları çıkıyordu.
+- patpat.gd sahnede olmayan $Sprite / $Mover / $ChatBubble yollarını arıyordu.
+- Ayar penceresi scripti UsernameEdit bekliyordu, sahnede yoktu.
+- Godot 4.8'de olmayan DisplayServer.window_set_transparency_enabled çağrısı vardı.
+- window_mover.gd içinde Vector2i + Vector2 tip hatası vardı.
+- Görünür tıklama butonları duruyordu; sürükleme tüm ekrana yayılmıştı.
+- Başlangıç menüsü, kullanıcı adı akışı ve ayrı sohbet penceresi sahnede yoktu.
+
+2) Uygulama yeniden ayağa kaldırıldı
+- project.godot: uygulama adı Puro, ana sahne start.tscn, Global + WebRTCLink autoload.
+- Eski Puro sprite'ları, yürüme kareleri, pat eli, duygu balonları ve sesler korundu.
+- puro_actor.tscn ile yerel ve karşı Puro aynı karakter sahnesinden üretiliyor.
+- Açılışta seçenek ekranı geliyor: kullanıcı adı, Gir, Sohbet, Ayarlar, İkinci cihazı bağla.
+- Kullanıcı adı boşsa Gir çalışmıyor. Ad user://settings.json içine kaydediliyor.
+- Girince şeffaf, kenarlıksız, her zaman üstte masaüstü pet penceresi açılıyor ve Puro görünüyor.
+
+3) Kullanılabilir pet kontrolleri
+- Eski görünür butonlar kaldırıldı. Kafa / yüz / gövde / karın bölgeleri görünmez tıklama alanı.
+- Kafaya tık: pat + kalp + el animasyonu + ses.
+- Yüze tık veya sağ tık: menü (Sohbet, Ayarlar, Bağlantı, Çıkış).
+- Gövde: gıcık duygusu. Karın: zzz.
+- Puro kafasından, köşesinden veya gövdesinden tutulup sürükleniyor.
+- Sağa/sola çekince karakter hafif eğiliyor, bırakınca yaylanarak düzeliyor.
+- Kısa tıklama ile sürükleme ayrıldı; yanlışlıkla pencere kaymıyor.
+- Boş şeffaf alanlar tıklamayı alta geçiriyor.
+
+4) Menüler ve ayarlar
+- Açılış, ayar ve sohbet pencereleri ortak sıcak temaya alındı.
+- Türkçe karakterler için Noto Sans eklendi.
+- Ayarlar: kullanıcı adı, hız, gezinme aralığı, fare takibi / rastgele gezinme, boyut, ses, karşı ekran paylaşımı.
+- Yüze tıklayınca açılan ayar penceresi eski always-on-top + popup hatasını üretmeyecek şekilde show() ile açılıyor.
+
+5) İki kullanıcı senkronu
+- WebRTC native eklentisi duruyor. Kod oluştur / kopyala / yapıştır / uygula akışı ayarlarda.
+- Bağlanınca karşı Puro ayrı şeffaf pencerede beliriyor.
+- Konum, animasyon, eğilme, pat eli senkron.
+- Birbirine pat atılabiliyor.
+- Karşı tarafın ekranı küçük bir pencerede JPEG anlık görüntü olarak geliyor (yaklaşık 1.6 sn).
+- Android dışa aktarımına internet / ağ izinleri açıldı.
+
+6) Sohbet
+- Ayrı sohbet penceresi var.
+- Yazarken Puro "..." balonu çıkarıyor ve karşıya typing bilgisi gidiyor.
+- Mesaj gidince yerel Puro konuşuyor gibi balon gösteriyor.
+- Karşı tarafta mesaj klasik sohbet listesi olarak değil, karşı Puro'nun balonu olarak görünüyor.
+- Sohbet penceresinde kısa bir geçmiş de duruyor; asıl görünüm balon.
+
+7) Telefon uyumu
+- Android / iOS'ta tam ekran, arka planlı sahne, daha büyük Puro.
+- Dokunarak sürükleme ve tıklama bölgeleri çalışacak şekilde InputEventScreenTouch / ScreenDrag eklendi.
+- Ayar ve sohbet pencereleri mobil ekrana yayılıyor.
+- İki Puro aynı ekranda durabiliyor.
+
+9) Telefon düzeltmesi ve oda sistemi — 25 Aralık 2026 gece
+- Telefondaki gri ekran giderildi. Mobil arka plan artık tüm ekranı kaplıyor.
+- Bağlantı yokken ikinci Puro görünmüyor.
+- Puro telefon ekranında geziyor; sınırlar pet penceresine değil, görünen ekrana göre.
+- Ayarlar ve sohbet telefonda gömülü, temalı pencereler. Gri native pencere kalktı.
+- Üstte Sohbet / Ayarlar / Menü var. Puro'nun yüzüne dokununca menü açılıyor.
+- Açılış menüsü yalnızca ilk kurulumda geliyor. Sonraki açılışta kayıtlı ad ve ayarlarla doğrudan Puro geliyor.
+- Ayarlar → Veriyi sil, kaydı temizleyip ilk kurulumu geri getiriyor. Silmeden önce ikinci kez onay istiyor.
+- Oda: ilk kodu oluşturan yönetici olur. Yönetici yeni kişi davet edebilir, bağlı cihazları görür, birini çıkarabilir.
+- Üyeler yöneticiye bağlanır. Yönetici mesaj, konum, pat ve sohbeti diğer cihazlara aktarır.
+- Bağlı cihaz listesi ayarlarda duruyor.
+- Godot mobil kipinde kontrol: tek Puro, kahverengi arka plan, gezinme, ayarlar, cihaz listesi, veri silme düğmesi.
+
+10) Senkron düzeltmesi — 25 Aralık 2026 gece
+- Karşı Puro kimliği hello/state içindeki gerçek cihaz kimliğine bağlandı. Aynı kişi için ikinci, donuk Puro oluşması kesildi.
+- Konum ekran oranına çevrilerek gönderiliyor. İki tarafta da aynı göreli yerde duruyor.
+- Masaüstünde karşı Puro penceresi artık karşı tarafın konumunu takip ediyor.
+- Animasyon adı, kare, eğilme ve pat eli birlikte gidiyor.
+- Herkes yalnızca kendi Puro'sunu hareket ettiriyor. Karşı Puro ağdan geliyor, tıklanınca etkileşim doğru Puro'ya gidiyor.
+- Karşı ekran penceresi bağlantıda kendiliğinden açılmıyor. Menüden veya ayarlardan açılıp kapatılıyor.
+
+11) Sade ayarlar ve kısa oda kodu — 26 Aralık 2026
+- Ayarlar sadeleşti: profil, boyut, ses, ekran paylaşımı, oda.
+- Varsayılan boyut 1.2x. Gezinme rastgele ve sabit hızda.
+- Ekran paylaşımı varsayılan kapalı.
+- Oda kodu 6 karakter. Yönetici kodu gönderir, karşı taraf yazar ve doğrudan bağlanır.
+- Profil resmi ve isim var. Odadakiler tablosunda rol, aktiflik ve yönetici için At düğmesi var.
+- Uygulama açılınca kayıtlı odaya otomatik bağlanılır. Yönetici uygulaması açık olmalı.
+- İki yerel örnekte kısa kodla bağlantı doğrulandı: iki tarafta da 2 kişi göründü.
+
+9) Senkron, profil, balon, sallanma, isim ve pencere
+- Uzak konum daha yumuşak izleniyor. Animasyon karesi her pakette zorlanmıyor; durum değişince ve kısa aralıklarla gidiyor.
+- Profil resmi seçilince kare kırpma penceresi açılıyor. Kayıt ve oda tablosundaki resimler kare ve sabit boyutta.
+- Enter ile giden mesaj hem kendi Puro'da hem karşı Puro'da balon olarak görünüyor. Balon pencerenin içinde, kafanın üstünde.
+- Kendi Puro sürüklenirken ekran hareketine göre sağa sola eğiliyor.
+- İsimler karakterin üstünde ortalı.
+- Pet penceresi karaktere göre küçültüldü. Boş şeffaf alanın arkasındaki tıklamalar geçiyor.
+
+10) Optimizasyon
+- Masaüstünde 30, telefonda 60 kare sınırı. Çizim Compatibility kipine alındı; şeffaf pencere duruyor.
+- Boştaki sürükleme, isim, tıklama geçişi ve bağlantı döngüleri her karede gereksiz iş yapmıyor.
+- Duygu balonu sonsuz bekleme yerine tween ile sallanıyor.
+- Senkron paketi küçültüldü. Ekran paylaşımı daha seyrek, daha küçük ve aynı görüntü tekrar gitmiyor.
+- Tema, yazı tipi ve profil resmi tekrar tekrar üretilmiyor.
+
+11) Bellek, eğilme ve sürükleme karesi
+- Ayarlar, sohbet ve karşı Puro açılışta yüklenmiyor; ihtiyaç olunca açılıyor.
+- Yazı tipi sistem fontuna alındı, ses karışım hızı düşürüldü.
+- Sağa sola eğilme azaltıldı. Eğilme sırasında kare hızı 60'a çıkıyor, durunca 30'a iniyor.
+- Sağa sola yürürken karakter artık eğilmiyor. Eğilme yalnızca sürüklerken kalıyor.
+
+12) Karakterler
+- Colin ve düşman sayfasındaki yürüyebilen karakterler eklendi.
+- Ayarlar → Görünüm → Karakter bölümünden seçim yapılıyor. Seçim kaydediliyor.
+- Bağlıyken karşı taraf seçilen karakteri görüyor.
+
+13) Sprite kesimi ve otomatik pencere — 26 Aralık 2026
+- Colin yürüyüşü yön yön ayrıldı: aşağı, sağ, sol, yukarı. Her yönde yalnızca 3 gerçek kare kullanılıyor; boş hücreler animasyondan çıktı.
+- Beyaz karakterin ayakları kesilmesin diye kare yüksekliği düzeltildi. Ming kareleri etiket kalıntısı olmadan yeniden alındı.
+- Diğer karakterlerde aşağı / sol / sağ / yukarı kareleri ayrı tutuluyor.
+- Sprite boyutu karakterin en geniş ve en yüksek karesine göre otomatik ayarlanıyor.
+- Pet penceresi seçilen karaktere göre büyüyüp küçülüyor. Karakter pencerenin içinde kalıyor, küçük karakterde pencere gereksiz büyük kalmıyor.
+- Boyut kaydırınca pencere, isim, balon ve tıklama alanı birlikte yenileniyor.
+- Pat sonrası sprite ölçeği bozulmuyordu; karakter kendi boyutuna geri dönüyor.
+
+8) Debug / kontrol
+- Godot 4.8 ile ana sahne açıldı; log temiz.
+- start.tscn ve char.tscn yükleme testi geçti.
+- Pat, konuşma balonu, WebRTC sınıfı kontrol edildi.
+- Pet penceresinin PNG çıktısında alfa kanalı doğrulandı: arka plan şeffaf.
+- Açılış ekranı görsel olarak kontrol edildi; butonlar, isim alanı ve ipucu görünüyor.
+
+Nasıl kullanılır
+1. Godot'ta projeyi çalıştır.
+2. Kullanıcı adını yaz, Gir.
+3. Puro'yu kafasından tutup taşı. Yüzüne tıkla, menüyü aç.
+4. İkinci cihaz: Ayarlar → Kod oluştur. Diğer cihaz kodu yapıştırıp Uygula. Gelen cevap kodunu ilk cihaza geri yapıştırıp Uygula.
+5. Bağlantıdan sonra Sohbet'e yaz; Purolar balonla konuşur.
+
+Bilinen sınırlar
+- Bağlantı hâlâ manuel kod değişimi ile. Otomatik oda sunucusu yok.
+- Ekran paylaşımı canlı video değil, periyodik küçük görüntü.
+- Android APK üretmek için makinede Android SDK / export template gerekir.
+- Aynı NAT arkasında STUN yetmezse bağlantı kurulamayabilir.
+
+Önemli dosyalar
+- Scanes/start.tscn          açılış
+- Scanes/char.tscn           pet uygulaması
+- Scanes/puro_actor.tscn     Puro karakteri
+- Scripts/Main_Setup.gd      pencere, menü, uzak Puro, ekran
+- Scripts/patpat.gd          etkileşim ve senkron
+- Scripts/PuroDrag.gd        sürükleme ve eğilme
+- Scripts/webrtc_link.gd     iki cihaz bağlantısı
+- Scripts/settings_window.gd ayarlar
+- Scripts/chat_window.gd     ayrı sohbet
+
+13) Yön, ayak, tıklama ve düşmanlar — 26 Aralık 2026
+- Colin sağa ve sola yürürken doğru yöne bakıyor.
+- Beyaz karakterin ayakları sprite kesimine alındı, pencerede görünüyor.
+- Pet penceresi saydam kalıyor. Tıklama yalnızca karakterin görünen gövdesinde tutuluyor; yanındaki boşluk arkadaki yere geçiyor.
+- Ejder ve Canavar karakter listesinden çıkarıldı. Seçilemiyorlar.
+
+14) Pat eli ve duygu balonu — 26 Aralık 2026
+- Windows, tıklama alanının dışında kalan çizimi kesiyordu. Pat eli ve karın emojisi bu yüzden yarım görünüyordu.
+- El, emoji, isim ve sohbet balonu görünürken çizim alanı onları da içine alıyor. Boştayken tıklama yine yalnızca karakterde.
+
+15) Balon sohbet ve sade ayarlar — 26 Aralık 2026
+- Sohbet ayrı pencere açmıyor. Karakterin konuşma balonuna yazılıyor, Enter ile gönderiliyor.
+- Sağ tık menüsünden Bağlantı ve Karşı ekran kalktı.
+- Ayarlarda ekran paylaşımı ve karşı ekran düğmeleri kalktı.
+- Alttaki Kapat yerine en üstte Geri duruyor.
+
+16) Açılış menüsü — 26 Aralık 2026
+- PURO yazısının altındaki açıklama kalktı.
+- Sohbet ve İkinci cihazı bağla düğmeleri kalktı.
+- En alttaki “Girince Puro ekrana gelir...” yazısı kalktı.
+- Açılışta Gir ve Ayarlar duruyor.
+
+17) Sesli sohbet — 26 Aralık 2026
+- Ayarlarda dinleme tuşu seçiliyor. Varsayılan tuş I.
+- Tuşa bir kez basınca balonda Dinleniyor yazıyor. Aynı tuşa tekrar basınca kayıt bitiyor.
+- Whisper konuşmayı yazıya çeviriyor, Ollama Puro cevabını üretiyor, cevap balonda çıkıyor.
+- Kurulum adımları SES_KURULUM.txt dosyasında.
+
+18) Balon, model ve ses — 26 Aralık 2026
+- Uzun cevapta balon karakterin üstünde büyüyor, pencere de ona göre açılıyor. Boş yer yine tıklamaya geçiyor.
+- Ayarlardan model, API anahtarı, sesli cevap ve ses seçilebiliyor.
+- Sesli cevap açıkken Puro cevabını doğal bir sesle söylüyor.
+
+19) Otomatik dinleme — 26 Aralık 2026
+- Puro sessizken yalnızca mikrofon seviyesine bakıyor. Whisper sürekli açık kalmıyor.
+- Konuşma bitince kısa kayıt yazıya çevriliyor, sonra bellek bırakılıyor.
+- Ayarlarda Otomatik dinle anahtarı var.
+
+20) Hey Puro — 26 Aralık 2026
+- Puro rastgele konuşmada bakmıyor ve balon açmıyor.
+- Yalnızca "Hey Puro" veya "Hey pro" deyince sana bakıyor ve dinliyor.
+- Açılışta balon kapalı kalıyor.
